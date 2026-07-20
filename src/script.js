@@ -16,8 +16,8 @@ let posicaoEmPixel = 0
 
 
 const AjudarLeds = (leds) => {
-    
-    if(!elevadorEstaLigado) return
+
+    if (!elevadorEstaLigado) return
 
     if (leds === "baixo") {
         btnLeds[0].classList.remove("led-aceso")
@@ -38,7 +38,7 @@ const AjudarLeds = (leds) => {
             }
         });
     }
-    
+
     if (leds === "emergencia") {
         btnLeds.forEach(led => {
             if (!led.classList.contains("led-aceso")) {
@@ -66,35 +66,35 @@ const MoverElevador = (direcao, posicao) => {
     if (direcao === "baixo") {
         let posicao = 0;
         elevadorEmMovimento = true
-        
+
         function animar() {
             if (elevadorEmEmergencia) return
             posicao += velocidade_elevador;
             elevador.style.top = posicao + '%';
-            
+
             if (posicao >= 55 || posicao <= 0) {
                 AjudarLeds("baixo")
                 elevadorEmMovimento = false
                 return
             };
-            
+
             requestAnimationFrame(animar);
         }
         animar();
     }
-    
+
     if (direcao === "cima") {
         let posicao = 55;
         elevadorEmMovimento = true
-        
+
         function animar() {
             if (elevadorEmEmergencia) return
             posicao -= velocidade_elevador;
             elevador.style.top = posicao + '%';
-            
+
             if (posicao >= 55 || posicao <= 0) {
                 AjudarLeds("cima")
-                elevadorEmMovimento = false    
+                elevadorEmMovimento = false
                 return
             };
 
@@ -106,21 +106,21 @@ const MoverElevador = (direcao, posicao) => {
     if (direcao === "emergencia") {
         const velo_emergencia = (velocidade_elevador / 2)
         AjudarLeds("emergencia")
-        
+
         elevadorEmMovimento = true
         function animar() {
             posicao = parseFloat(posicao)
             posicao += velo_emergencia;
 
             elevador.style.top = posicao + "%";
-            
+
             if (posicao >= 55 || posicao <= 0) {
                 elevadorEmMovimento = false
                 elevadorEmEmergencia = false
                 LigarDesligar("desligar")
                 return
             };
-            
+
             requestAnimationFrame(animar);
         }
         animar();
@@ -134,30 +134,35 @@ const BtnEmergencia = () => {
     elevadorEmEmergencia = true
     elevadorEmMovimento = false
 
-    let posicaoEmPixel = elevador.style.top 
+    let posicaoEmPixel = elevador.style.top
     MoverElevador("emergencia", posicaoEmPixel)
-    
+
 }
 
 
 
 btnLigar.addEventListener("click", () => {
+    if (elevadorEstaLigado) return
     LigarDesligar("ligar")
 })
 
 btnDesligar.addEventListener("click", () => {
+    if (!elevadorEstaLigado) return
     if (!elevadorEmMovimento) LigarDesligar("desligar")
     if (elevadorEmMovimento) BtnEmergencia()
 })
 
 btnDescer.addEventListener("click", () => {
+    if (posicaoElevador === "baixo") return
     MoverElevador("baixo")
 })
 
 btnSubir.addEventListener("click", () => {
+    if (posicaoElevador === "cima") return
     MoverElevador("cima")
 })
 
 emergencia.addEventListener("click", () => {
+    if (elevadorEmEmergencia) return
     BtnEmergencia()
 })
