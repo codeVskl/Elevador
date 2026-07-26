@@ -11,6 +11,13 @@
 
 <body>
     <main>
+        <div class="velocidade-elevador">
+            <label for="velocidade">Velocidade <br> do <br> elevador</label>
+            <select id="velocidade">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+            </select>
+        </div>
         <div class="controles">
             <div class="box-emergencia">
                 <div id="emergencia" class="btn emergencia"><Span>Emergencia</Span></div>
@@ -26,9 +33,12 @@
                     <div id="descer" class="btn"><span>Descer</span></div>
                     <div class="btn led"></div>
                 </div>
+                <div>
+                    <div id="controle" class="btn"><span>switch</span></div>
+                </div>
             </div>
         </div>
-        <div class="box-elevador">
+        <div id="box-elevador" class="box-elevador">
             <div id="elevador" class="elevador"></div>
         </div>
     </main>

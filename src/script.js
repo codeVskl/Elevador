@@ -1,36 +1,50 @@
 const elevador = document.getElementById("elevador")
+const boxElevador = document.getElementById("box-elevador")
+const selecionarVelocidade = document.getElementById("velocidade")
+
 const btnEmergencia = document.getElementById("emergencia")
 const btnDesligar = document.getElementById("desligar")
 const btnLigar = document.getElementById("ligar")
 const btnSubir = document.getElementById("subir")
 const btnDescer = document.getElementById("descer")
 const btnLeds = document.querySelectorAll(".led")
+const btnControle = document.getElementById("controle")
 
-const velocidade_elevador = 0.5
+let velocidade_elevador = +selecionarVelocidade.value
 
 let elevadorEmMovimento = false
 let elevadorEstaLigado = false
 let elevadorEmEmergencia = false
-let posicaoElevador = "baixo"
-let posicaoEmPixel = 55
+let posicaoEmPixel = 0
+let ultimaDirecao = ""
+
+
+const ChecarTamanhoDispositivo = () => {
+    let tamanhoBoxElevador = boxElevador.clientHeight
+    let tamanhoDoElevador = elevador.clientHeight
+    return tamanhoBoxElevador - tamanhoDoElevador
+}
 
 const ApagarLeds = () => {
-    btnLeds[1].classList.remove("led-aceso")
-    btnLeds[0].classList.remove("led-aceso")
+    btnLeds.forEach(led => {
+        led.classList.remove("led-aceso")
+    });
 }
 
+const AjudarLeds = (pontoFinal) => {
+    if (posicaoEmPixel !== pontoFinal && posicaoEmPixel !== 0) ApagarLeds()
+    if (posicaoEmPixel >= pontoFinal - velocidade_elevador) btnLeds[1].classList.add("led-aceso")
+    if (posicaoEmPixel <= 0) btnLeds[0].classList.add("led-aceso")
+    console.log("ponto final", pontoFinal);
 
-const AjudarLeds = () => {
-    console.log("log do ajudar leds", posicaoEmPixel);
-
-    if (posicaoEmPixel === 55) btnLeds[1].classList.add("led-aceso")
-    if (posicaoEmPixel === 0) btnLeds[0].classList.add("led-aceso")
-    if (posicaoEmPixel !== 55 && posicaoEmPixel !== 0) ApagarLeds()
 }
-AjudarLeds()
+AjudarLeds(ChecarTamanhoDispositivo())
 
 const LigarDesligarElevador = (onOff) => {
+
     if (onOff === "ligar") {
+        AjudarLeds(ChecarTamanhoDispositivo())
+        console.log(posicaoEmPixel);
         elevadorEstaLigado = true
         console.log("ligou", elevadorEstaLigado);
     }
@@ -43,35 +57,48 @@ const LigarDesligarElevador = (onOff) => {
 }
 
 const MoverElevador = (direcao) => {
+    let pontoFinal = ChecarTamanhoDispositivo() 
+
+
     if (!elevadorEstaLigado) return
     if (elevadorEmMovimento) return
+
+    selecionarVelocidade.disabled = true
+    console.log(selecionarVelocidade);
+
 
     console.log("esta movendo");
     elevadorEmMovimento = true
 
-
     if (direcao === "cima") {
         console.log("esta subindo");
+        ultimaDirecao = "cima"
 
 
         function animar() {
             if (!elevadorEstaLigado) {
                 console.log("elevador parou do nada");
-
                 return
             }
 
-            AjudarLeds()
+            AjudarLeds(pontoFinal)
             if (posicaoEmPixel <= 0) {
                 console.log("subiu");
-                posicaoElevador = "cima"
                 elevadorEmMovimento = false
+                selecionarVelocidade.disabled = false
                 return
             }
             console.log(posicaoEmPixel);
 
-            posicaoEmPixel -= 1;
-            elevador.style.top = posicaoEmPixel + '%';
+            if (posicaoEmPixel < 4 || posicaoEmPixel > pontoFinal - 4) {
+                posicaoEmPixel -= 1;
+                elevador.style.top = posicaoEmPixel + 'px';
+            } else {
+                posicaoEmPixel -= velocidade_elevador * 2;
+                elevador.style.top = posicaoEmPixel + 'px';
+            }
+
+
 
             requestAnimationFrame(animar);
         }
@@ -81,6 +108,7 @@ const MoverElevador = (direcao) => {
 
     if (direcao === "baixo") {
         console.log("esta descendo");
+        ultimaDirecao = "baixo"
 
         function animar() {
             if (!elevadorEstaLigado) {
@@ -89,38 +117,65 @@ const MoverElevador = (direcao) => {
                 return
             }
 
-            AjudarLeds()
-            if (posicaoEmPixel >= 55) {
+            AjudarLeds(pontoFinal)
+            if (posicaoEmPixel >= (boxElevador.clientHeight) - (elevador.clientHeight)) {
                 console.log("desceu");
-                posicaoElevador = "baixo"
                 elevadorEmMovimento = false
+                selecionarVelocidade.disabled = false
                 return
             }
             console.log(posicaoEmPixel);
 
-            posicaoEmPixel += 1;
-            elevador.style.top = posicaoEmPixel + '%';
+            if (posicaoEmPixel < 4 || posicaoEmPixel > pontoFinal - 4) {
+                posicaoEmPixel += 1;
+                elevador.style.top = posicaoEmPixel + 'px';
+                console.log("caiu no velocidade reduzida");
+
+            } else {
+                posicaoEmPixel += velocidade_elevador * 2;
+                elevador.style.top = posicaoEmPixel + 'px';
+            }
 
             requestAnimationFrame(animar);
         }
 
         animar();
     }
+
+
 }
 
-const Emergencia = () => {
+const MoverControle = () => {
+    if (!elevadorEstaLigado) return
+    if (elevadorEmMovimento) return
+
+    if (ultimaDirecao === "baixo") {
+        MoverElevador("cima")
+        return
+    }
+    if (ultimaDirecao === "cima") {
+        MoverElevador("baixo")
+        return
+    }
+}
+
+const ChamarEmergencia = () => {
     ApagarLeds()
     LigarDesligarElevador("desligar")
 }
 
+const MudarVelocidade = (e) => {
+    velocidade_elevador = +e.value
+    console.log("velocidade do elevador", e.value);
 
+}
+
+selecionarVelocidade.addEventListener("change", (e) => {
+    MudarVelocidade(e.target)
+})
 
 btnLigar.addEventListener("click", () => {
     LigarDesligarElevador("ligar")
-
-    if (posicaoEmPixel === 0) AjudarLeds()
-    if (posicaoEmPixel === 55) AjudarLeds()
-    console.log(posicaoEmPixel);
 })
 
 btnDesligar.addEventListener("click", () => {
@@ -129,14 +184,16 @@ btnDesligar.addEventListener("click", () => {
 
 btnDescer.addEventListener("click", () => {
     MoverElevador("baixo")
-
 })
 
 btnSubir.addEventListener("click", () => {
     MoverElevador("cima")
-
 })
 
 btnEmergencia.addEventListener("click", () => {
-    Emergencia()
+    ChamarEmergencia()
+})
+
+btnControle.addEventListener("click", () => {
+    MoverControle()
 })
